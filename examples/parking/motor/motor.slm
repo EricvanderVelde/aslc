@@ -1,0 +1,26 @@
+domain MOTR "Motors with a limit switch"
+
+enum Direction: UP, DOWN
+
+initial operation MOTR1:Set_Up() "Creates the motors of the example"
+
+object MOTOR (MOTRM) "A motor that moves something up and down"
+  Number    Integer identifier
+  Direction Direction
+  Run_timer Timer
+
+  event MOTRM1:Move(direction Direction)
+  event MOTRM2:Limit_Reached()
+
+  external event E_MOTRM1:Moved(number Integer, direction Direction)
+  external event E_MOTRM2:Service_Needed(number Integer)
+
+  state Stopped "Reports that the movement is complete"
+    MOTRM1 -> Moving
+
+  state Moving "Runs until the limit switch, which is simulated with a timer"
+    MOTRM1 -> Moving  # Reverses
+    MOTRM2 -> Stopped
+
+# This domain does not know what the motor is used for
+external operation E_MOTR1:Get_Use(number Integer) -> (count Integer) "How often the motor was used"

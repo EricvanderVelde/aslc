@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+
+# C++, diagrams and saved states that aslc and the examples write
+generated/
+
+# Compiled code
+*.class
+*.o
+__pycache__/
+
+# VS Code: settings with paths of this computer
+.vscode/settings.json
+
+# VS Code extension
+node_modules/
+*.vsix
+
+# Java projects of VS Code, Eclipse and IntelliJ
+/bin/
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+
+# Logs and crashes
+*.log
+hs_err_pid*
+core.[0-9]*
+
+# Operating systems
+.DS_Store
+Thumbs.db

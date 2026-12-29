@@ -1,0 +1,19 @@
+bridge GATE_MOTOR "The gate uses motors to move its barriers"
+domain GATE "gate/gate.slm"
+domain MOTR "motor/motor.slm"
+
+event E_GATEB1:Open_Barrier -> MOTRM1:Move
+  to find-one MOTOR where Number = number
+  direction = UP
+
+event E_GATEB2:Close_Barrier -> MOTRM1:Move
+  to find-one MOTOR where Number = number
+  direction = DOWN
+
+event E_MOTRM1:Moved -> GATEB5:Barrier_Is_Down
+  when direction = DOWN
+  to find-one BARRIER where Number = number
+
+operation E_MOTR1:Get_Use
+  barrier = find-only BARRIER where Number = number
+  count = barrier.Cars_passed

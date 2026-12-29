@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23124f9e'/%3E%3Cpath d='M11 25V7h6.5a5.5 5.5 0 0 1 0 11H11' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#eef0f1, #15181a);
+    --surface: light-dark(#ffffff, #1f2427);
+    --text: light-dark(#1b2023, #e9edef);
+    --quiet: light-dark(#566067, #a0abb2);
+    --line: light-dark(#d3d9dc, #353d42);
+    --sign: #124f9e;
+    --link: light-dark(#124f9e, #8dbcf5);
+    --asphalt: #373e43;
+    --paint: #f3f5f5;
+    --paint-quiet: #c2cacf;
+    --plate: #f7c600;
+    --stop: #ff6b5e;
+    --wait: #ffc34d;
+    --go: #5fd38a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--text);
+    font: 16px/1.5 "Overpass", "Highway Gothic", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1, h2, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  h2 { font-size: 1.125rem; line-height: 1.3; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: 1.25rem; }
+  h1 { display: flex; align-items: center; gap: .75rem; font-size: 1.5rem; line-height: 1.2; }
+  h1 span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .4rem; background: var(--sign); color: #fff; font-size: 2rem; }
+  #free { font-size: 1.125rem; }
+  #connection { margin-left: auto; color: var(--quiet); }
+  #connection.lost { color: light-dark(#a92316, #ff9a8f); font-weight: 600; }
+
+  /* The road: in on the left, out on the right */
+  .road { display: grid; grid-template-columns: 1fr 1.35fr 1fr; background: var(--asphalt); color: var(--paint); border-radius: .6rem; overflow: hidden; }
+  .road > section { padding: 1.25rem; min-width: 0; }
+  .lane h2 { display: flex; justify-content: space-between; gap: .5rem; }
+  .lane svg { display: block; width: 100%; max-width: 11rem; margin: .5rem auto; }
+  .arm { transform-origin: 34px 74px; transform: rotate(0deg); }
+  .arm.up { transform: rotate(-78deg); }
+  .arm.moves { transition: transform 2s linear; }
+  .lamp { fill: var(--stop); }
+  .lamp.Opening, .lamp.Closing { fill: var(--wait); }
+  .lamp.Open { fill: var(--go); }
+  .state { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .last { min-height: 3em; color: var(--paint-quiet); overflow-wrap: anywhere; }
+  .last.refused { color: var(--stop); font-weight: 600; }
+
+  #spaces { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); margin-top: .75rem; border-top: 4px solid var(--paint); border-right: 4px solid var(--paint); }
+  #spaces li { display: flex; flex-direction: column; align-items: center; gap: .6rem; min-height: 11rem; padding: .6rem .4rem; border-left: 4px solid var(--paint); }
+  #spaces .number { font-size: 1.5rem; line-height: 1; font-weight: 700; }
+  #spaces .kind, #spaces .paid { font-size: .875rem; color: var(--paint-quiet); }
+  #spaces .plate { margin-top: auto; }
+  #spaces .paid { min-height: 1.5em; }
+
+  .plate { display: inline-block; padding: .05rem .5rem; border-radius: .25rem; border: 1px solid #0004; background: var(--plate); color: #17191a; font-weight: 700; letter-spacing: .04em; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+  .below { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem; margin-top: 1.25rem; align-items: start; }
+  .below > section { background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; padding: 1.25rem; min-width: 0; }
+  #cars li { display: grid; grid-template-columns: 7rem 1fr auto; align-items: center; gap: .5rem .75rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  #cars .plate { display: block; width: fit-content; }
+  #cars .where { color: var(--quiet); }
+  .actions { display: flex; gap: .5rem; }
+  button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: .4rem .9rem; border-radius: .4rem; border: 1px solid var(--link); background: transparent; color: var(--link); cursor: pointer; }
+  button.main { background: var(--sign); border-color: var(--sign); color: #fff; }
+  button:hover:not(:disabled) { filter: brightness(1.15); }
+  button:disabled { cursor: default; opacity: .5; }
+  :focus-visible { outline: 3px solid var(--plate); outline-offset: 2px; }
+  form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem .75rem; margin-top: 1rem; }
+  label { display: grid; gap: .2rem; flex: 1 1 10rem; }
+  input { font: inherit; min-height: 2.75rem; width: 100%; padding: .4rem .6rem; border-radius: .4rem; border: 1px solid var(--quiet); background: var(--ground); color: inherit; }
+  #log { margin-top: .5rem; max-height: 22rem; overflow-y: auto; }
+  #log li { display: grid; grid-template-columns: 4.6rem 1fr; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  #log time { color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .hint { color: var(--quiet); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 48rem) {
+    .road { grid-template-columns: 1fr 1fr; }
+    .road > .garage { grid-column: 1 / -1; order: 1; }
+    .below { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 30rem) {
+    .road > section { padding: 1rem .75rem; }
+    .lane h2 { display: block; }
+    .lane .state { display: block; }
+    #cars li { grid-template-columns: 1fr auto; }
+    .actions { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .arm.moves { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span aria-hidden="true">P</span>Parking</h1>
+    <p id="free"></p>
+    <p id="connection" role="status">Connecting…</p>
+  </header>
+
+  <main>
+    <div class="road">
+      <section class="lane" id="ENTRANCE"><h2>Entrance <span class="state"></span></h2></section>
+      <section class="garage"><h2>Garage</h2><ul id="spaces"></ul></section>
+      <section class="lane" id="EXIT"><h2>Exit <span class="state"></span></h2></section>
+    </div>
+
+    <div class="below">
+      <section>
+        <h2>Cars</h2>
+        <p class="hint">An open barrier does not see the next car, so its buttons wait until it closes.</p>
+        <ul id="cars"></ul>
+        <form id="other">
+          <label>Another car at the entrance <input id="plate" required maxlength="20" autocomplete="off" placeholder="Plate, such as XX-99"></label>
+          <button>Arrive</button>
+        </form>
+      </section>
+      <section>
+        <h2>What happened</h2>
+        <p class="hint" id="nothing">Nothing yet. Let a car arrive.</p>
+        <ol id="log"></ol>
+      </section>
+    </div>
+  </main>
+</div>
+
+<template id="barrier">
+  <svg viewBox="0 -60 180 178" aria-hidden="true">
+    <defs><pattern id="stripes" width="40" height="12" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#f3f5f5"/><rect width="20" height="12" fill="#d3372a"/></pattern></defs>
+    <path d="M0 113h180" stroke="#f3f5f5" stroke-width="3" stroke-dasharray="18 12"/>
+    <rect class="arm" x="30" y="69" width="136" height="10" rx="3" fill="url(#stripes)"/>
+    <rect x="20" y="56" width="28" height="52" rx="4" fill="#dfe4e6"/>
+    <circle class="lamp" cx="34" cy="74" r="7"/>
+  </svg>
+  <p class="last" role="status"></p>
+</template>
+
+<script>
+const $ = selector => document.querySelector(selector);
+const element = (name, className, text) => {
+  const result = document.createElement(name);
+  if (className) result.className = className;
+  if (text !== undefined) result.textContent = text;
+  return result;
+};
+const sides = ["ENTRANCE", "EXIT"];
+for (const side of sides) document.getElementById(side).append($("#barrier").content.cloneNode(true));
+
+let barriers = {};     // per side, from the last state
+let isConnected = false;
+const others = new Set();  // plates that were typed here
+let last = null;
+
+// ---- The state of the model, in the form in which the service saves it ----
+
+function read(state) {
+  const instances = (domain, object) => state.domains[domain].instances.filter(i => i.object === object);
+  const links = number => state.domains.PARK.links.filter(l => l.relationship === number);
+  const byId = Object.fromEntries(state.domains.PARK.instances.map(i => [i.id, i]));
+  const motors = instances("MOTR", "MOTOR");
+  const result = { barriers: {}, spaces: [], cars: new Map() };
+  for (const barrier of instances("GATE", "BARRIER")) {
+    const { Number: number, Side, Open_timer } = barrier.attributes;
+    const motor = motors.find(m => m.attributes.Number === number);
+    const isUp = motor.attributes.Direction?.enum === "UP";
+    const timer = state.domains.GATE.timers.find(t => t.id === Open_timer?.timer);
+    result.barriers[Side.enum] = {
+      number, isUp,
+      ignoresCars: barrier.state === "Open",
+      closesAt: barrier.state === "Open" && timer?.milliseconds_left !== undefined ? Date.now() + timer.milliseconds_left : null,
+      text: motor.state === "Moving" ? (isUp ? "Opening" : "Closing") : isUp ? "Open" : "Closed",
+    };
+  }
+  for (const permit of instances("GATE", "PERMIT")) result.cars.set(permit.attributes.Plate, null);
+  const kinds = Object.fromEntries(links("R3").map(l => [l.first, byId[l.second]]));
+  const parked = Object.fromEntries(links("R2").map(l => [l.second, l]));
+  for (const space of instances("PARK", "SPACE")) {
+    const link = parked[space.id];
+    const entry = {
+      number: space.attributes.Number,
+      isCharging: kinds[space.id]?.object === "CHARGING_SPACE",
+      plate: link ? byId[link.first].attributes.Plate : null,
+      isPaid: link ? byId[link.associative].attributes.Payment?.enum === "PAID" : false,
+    };
+    result.spaces.push(entry);
+    if (link) result.cars.set(entry.plate, entry);
+  }
+  result.spaces.sort((a, b) => a.number - b.number);
+  return result;
+}
+
+// ---- Showing it ----
+
+function showBarriers(isFirst) {
+  for (const side of sides) {
+    const lane = document.getElementById(side), barrier = barriers[side];
+    if (!barrier) continue;
+    lane.querySelector(".arm").setAttribute("class", "arm" + (barrier.isUp ? " up" : "") + (isFirst ? "" : " moves"));
+    lane.querySelector(".lamp").setAttribute("class", "lamp " + barrier.text);
+    showCountdown(side);
+  }
+}
+
+function showCountdown(side) {
+  const barrier = barriers[side];
+  const seconds = barrier.closesAt ? Math.max(0, Math.ceil((barrier.closesAt - Date.now()) / 1000)) : 0;
+  const text = barrier.text === "Open" && seconds > 0 ? `Open, ${seconds} s` : barrier.text;
+  const target = document.querySelector(`#${side} .state`);
+  if (target.textContent !== text) target.textContent = text;
+}
+setInterval(() => Object.keys(barriers).forEach(showCountdown), 250);
+
+function showSpaces(spaces) {
+  const free = spaces.filter(s => !s.plate).length;
+  $("#free").textContent = free === 0 ? "Full" : `${free} of ${spaces.length} spaces free`;
+  $("#spaces").replaceChildren(...spaces.map(space => {
+    const item = element("li");
+    item.append(element("span", "number", space.number), element("span", "kind", space.isCharging ? "Charging" : "Normal"));
+    if (space.plate) item.append(element("span", "plate", space.plate));
+    const text = element("span", "paid", space.plate ? (space.isPaid ? "Paid" : "Not paid") : "Free");
+    if (!space.plate) text.style.marginTop = "auto";
+    item.append(text);
+    return item;
+  }));
+}
+
+const rows = new Map();  // They stay in the page, so that a button keeps the focus.
+
+function row(plate) {
+  const item = element("li"), where = element("span", "where"), actions = element("div", "actions");
+  const button = (text, name, operation, inputs) => {
+    const result = element("button", name, text);
+    result.type = "button";
+    result.setAttribute("aria-label", `${text}: ${plate}`);
+    result.addEventListener("click", () => invoke(operation, inputs));
+    actions.append(result);
+    return result;
+  };
+  const arrive = button("Arrive", "main", "Car_At", { side: "ENTRANCE", plate });
+  const pay = button("Pay", "main", "Pay", { plate });
+  const leave = button("Leave", "", "Car_At", { side: "EXIT", plate });
+  item.append(element("span"), where, actions);
+  item.firstChild.append(element("span", "plate", plate));
+  return { item, where, arrive, pay, leave };
+}
+
+function showCars(cars) {
+  for (const plate of others) if (!cars.has(plate)) cars.set(plate, null);
+  for (const [plate, entry] of rows) if (!cars.has(plate)) { entry.item.remove(); rows.delete(plate); }
+  for (const [plate, space] of cars) {
+    if (!rows.has(plate)) {
+      rows.set(plate, row(plate));
+      $("#cars").append(rows.get(plate).item);
+    }
+    const { where, arrive, pay, leave } = rows.get(plate);
+    where.textContent = space ? `In space ${space.number}, ${space.isPaid ? "paid" : "not paid"}` : "Outside";
+    arrive.hidden = !!space;
+    pay.hidden = !space || space.isPaid;
+    leave.hidden = !space;
+    leave.className = space?.isPaid ? "main" : "";
+    // An open barrier does not see the next car.
+    arrive.disabled = !isConnected || !!barriers.ENTRANCE?.ignoresCars;
+    pay.disabled = !isConnected;
+    leave.disabled = !isConnected || !!barriers.EXIT?.ignoresCars;
+  }
+  $("#other button").disabled = !isConnected || !!barriers.ENTRANCE?.ignoresCars;
+}
+
+function show(state) {
+  const isFirst = last === null;
+  last = state;
+  const model = read(state);
+  barriers = model.barriers;
+  showBarriers(isFirst);
+  showSpaces(model.spaces);
+  showCars(model.cars);
+}
+
+// ---- Events and operations ----
+
+const sideOf = number => sides.find(side => barriers[side]?.number === number);
+
+function describe(event) {
+  switch (event.event) {
+    case "Car_Parked": return [`${event.plate} parks in space ${event.space}`, "ENTRANCE"];
+    case "Car_Left": return [`${event.plate} leaves space ${event.space}`, "EXIT"];
+    case "Refused": return [`${event.plate} is refused: no permit`, sideOf(event.number), true];
+    case "Entry_Refused": return [`${event.plate} is refused: ${event.reason}`, sideOf(event.number), true];
+    case "Exit_Refused": return [`${event.plate} cannot leave: not paid, or not parked here`, sideOf(event.number), true];
+    case "Garage_Full": return [`There is no space for ${event.plate}`, "ENTRANCE", true];
+    case "Already_Parked": return [`${event.plate} is already parked`, "ENTRANCE", true];
+    case "Service_Needed": return [`The motor of the ${sideOf(event.number) === "EXIT" ? "exit" : "entrance"} needs service`];
+    default: return [JSON.stringify(event)];
+  }
+}
+
+function report(text, side, isRefused = false) {
+  $("#nothing").hidden = true;
+  const item = element("li");
+  item.append(element("time", "", new Date().toLocaleTimeString([], { hour12: false })), element("span", "", text));
+  $("#log").prepend(item);
+  while ($("#log").childElementCount > 100) $("#log").lastChild.remove();
+  if (side) {
+    const target = document.querySelector(`#${side} .last`);
+    target.textContent = text;
+    target.classList.toggle("refused", isRefused);
+  }
+}
+
+async function invoke(operation, inputs) {
+  try {
+    const response = await fetch("/" + operation, { method: "POST", body: JSON.stringify(inputs) });
+    if (!response.ok) report(`${operation} failed: ${(await response.json()).error}`);
+    else if (operation === "Pay") report(`${inputs.plate} pays`);
+  } catch {
+    report("The service does not answer. Check that it still runs.");
+  }
+}
+
+$("#other").addEventListener("submit", event => {
+  event.preventDefault();
+  const plate = $("#plate").value.trim();
+  if (!plate) return;
+  others.add(plate);
+  if (last) showCars(read(last).cars);
+  invoke("Car_At", { side: "ENTRANCE", plate });
+  $("#plate").value = "";
+});
+
+function connect(isNow) {
+  isConnected = isNow;
+  $("#connection").textContent = isNow ? "Live" : "Not connected. Trying again…";
+  $("#connection").classList.toggle("lost", !isNow);
+  if (last) showCars(read(last).cars);
+}
+const stream = new EventSource("/events?state");
+stream.onopen = () => connect(true);
+stream.onerror = () => {
+  connect(false);
+  if (stream.readyState === EventSource.CLOSED) setTimeout(() => location.reload(), 5000);
+};
+stream.onmessage = message => report(...describe(JSON.parse(message.data)));
+stream.addEventListener("state", message => show(JSON.parse(message.data)));
+</script>
+</body>
+</html>

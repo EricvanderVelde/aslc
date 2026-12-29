@@ -1,0 +1,35 @@
+domain STOR_D
+enum Size: SMALL, LARGE
+domain operation STOR_D1:Count_All() -> (boxes Integer, items Integer)
+domain operation STOR_D2:Report_To(box BOX)
+external operation E_STOR_D1:Convert(size Size, date Date, {items} ITEM) -> (code Text, size_out Size, {found} ITEM)
+external operation E_STOR_D2:Say(context Text)
+domain operation STOR_D3:Convert_All(size Size, {items} ITEM) -> (code Text, size_out Size, {found} ITEM)
+domain operation STOR_D4:Missing()
+object BOX (STORB)
+  Log Text
+  event STORB1:Next()
+  event STORB2:Last()
+  event STORB3:New_Box(name Text)
+  event STORB4:Begin()
+  operation STORB1:Append_Text(text Text) "Adds to the log"
+  operation STORB2:Factorial(n Integer) -> (result Real)
+  operation STORB3:Send_Next()
+  operation STORB4:Take(item ITEM, class Integer) -> (double Boolean)
+  static operation STORB5:Make(name Text) -> (box BOX)
+  operation STORB6:Get_Items() -> ({items} ITEM)
+  operation STORB7:Native_Double(number Integer, {items} ITEM) -> (twice Integer)
+  create STORB3 -> Created
+  state Idle
+    STORB4 -> Busy
+    STORB1 -> Idle
+    STORB2 -> Idle
+  state Busy
+    STORB1 -> Middle
+    STORB2 ignored
+  state Middle
+    STORB2 -> Idle
+  state Created
+object ITEM (STORI)
+  Number Integer identifier
+relationship R1: optional one BOX "contains" optional many ITEM "is in"

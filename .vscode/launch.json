@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug the parking service (http://localhost:8081)",
+      "type": "cppdbg",
+      "request": "launch",
+      "MIMode": "gdb",
+      "preLaunchTask": "Build the parking service for debugging",
+      "program": "${workspaceFolder}/generated/debug/service",
+      "args": ["--http", "8081"],
+      "cwd": "${workspaceFolder}",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing" },
+        { "text": "source ${workspaceFolder}/runtime/gdb/asl.py", "ignoreFailures": false }
+      ]
+    }
+  ]
+}

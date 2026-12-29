@@ -1,0 +1,11 @@
+domain NOTE "Counts what happens"
+
+initial operation NOTE1:Set_Up() "Creates the counter"
+
+singleton object COUNTER (NOTEC)
+  Total Integer
+
+  event NOTEC1:Count(number Integer)
+
+  state Counting
+    NOTEC1 -> Counting

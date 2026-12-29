@@ -1,0 +1,29 @@
+domain PRNT
+enum Level: LOW, HIGH, HIGHEST
+enum Speed: SLOW, FAST
+object JOB (PRNTJ)
+  Text Text
+  Level Level
+  Speed Speed
+  Pages Integer
+  event PRNTJ1:New_Job(text Text, level Level, speed Speed)
+  event PRNTJ2:Add_Page()
+  event PRNTJ3:Finish()
+  event PRNTJ4:Stop()
+  external event E_PRNTJ1:Done(pages Integer)
+  create PRNTJ1 -> Created
+  state Idle
+    PRNTJ4 -> Idle
+  state Created
+    PRNTJ2 -> Adding
+  state Adding
+    PRNTJ2 -> Adding
+    PRNTJ3 -> Done
+  final state Done
+singleton object PANEL (PRNTP)
+  Log Text
+  event PRNTP1:Show(message Text)
+  state Ready
+    PRNTP1 -> Ready
+external operation E_PRNT1:Get_Level(number Integer) -> (level Level, factor Real)
+interface operation PRNT1:Ask_Level(number Integer) -> (level Level, factor Real)

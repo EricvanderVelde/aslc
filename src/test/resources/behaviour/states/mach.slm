@@ -1,0 +1,38 @@
+domain MACH
+enum Colour: RED, BLUE
+object TASK (MACHT)
+  Log Text
+  event MACHT1:Start(colour Colour, other TASK, factor Real)
+  event MACHT2:Both()
+object WASH (MACHW)
+  Log Text
+  event MACHW1:Next()
+  event MACHW2:Last()
+  event MACHW3:Remove()
+  external event E_MACHW1:Report(text Text)
+  state Idle
+    MACHT1 -> Running
+    MACHT2 ignored
+  state Running
+    MACHW1 -> Second
+  state Second
+    MACHW2 -> Idle
+    MACHW3 -> Gone
+  state Gone
+object DRY (MACHD)
+  state Waiting
+    MACHT1 -> Drying
+  state Drying
+object JOB (MACHJ)
+  Size Integer
+  event MACHJ1:New_Job(size Integer)
+  event MACHJ2:Done()
+  event MACHJ3:New_Default_Job()
+  create MACHJ1 -> Created
+  create MACHJ3 -> Ready
+  state Unused
+  state Created
+    MACHJ2 -> Finished
+  state Ready
+  final state Finished
+relationship R1: TASK is WASH | DRY

@@ -1,0 +1,304 @@
+XX-99 at the entrance
+  no permit for XX-99
+  PARK
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 2, state Waiting
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 0, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 0, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: state Stopped
+    MOTOR 2: state Stopped
+AA-11 at the entrance
+  space for AA-11
+  second 0: barrier Open, motor Moving
+  second 2: barrier Open, motor Stopped
+  second 5: barrier Closing, motor Moving
+  second 7: barrier Closed, motor Stopped
+  PARK
+    CAR AA-11
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 1, state Placing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #7: Arrived_at = 09:00:08, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR AA-11 is parked in SPACE 1 (STAY #7)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 1, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 0, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: state Stopped
+BB-22 at the entrance
+  space for BB-22
+  second 0: barrier Open, motor Moving
+  motor needs service
+  second 2: barrier Open, motor Stopped
+  second 5: barrier Closing, motor Moving
+  motor needs service
+  second 7: barrier Closed, motor Stopped
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 0, state Placing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #7: Arrived_at = 09:00:08, Payment = UNPAID
+    STAY #9: Arrived_at = 09:00:16, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR AA-11 is parked in SPACE 1 (STAY #7)
+    R2: CAR BB-22 is parked in SPACE 2 (STAY #9)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 2, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 0, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: state Stopped
+CC-33 at the entrance
+  entry refused: CC-33 no room
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 0, state Placing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #7: Arrived_at = 09:00:08, Payment = UNPAID
+    STAY #9: Arrived_at = 09:00:16, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR AA-11 is parked in SPACE 1 (STAY #7)
+    R2: CAR BB-22 is parked in SPACE 2 (STAY #9)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 2, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 0, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: state Stopped
+AA-11 at the exit
+  not paid by AA-11
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 0, state Placing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #7: Arrived_at = 09:00:08, Payment = UNPAID
+    STAY #9: Arrived_at = 09:00:16, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR AA-11 is parked in SPACE 1 (STAY #7)
+    R2: CAR BB-22 is parked in SPACE 2 (STAY #9)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 2, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 0, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: state Stopped
+AA-11 pays
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 0, state Placing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #7: Arrived_at = 09:00:08, Payment = PAID
+    STAY #9: Arrived_at = 09:00:16, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR AA-11 is parked in SPACE 1 (STAY #7)
+    R2: CAR BB-22 is parked in SPACE 2 (STAY #9)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 2, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 0, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: state Stopped
+AA-11 at the exit
+  space free again after AA-11
+  second 0: barrier Open, motor Moving
+  second 2: barrier Open, motor Stopped
+  second 5: barrier Closing, motor Moving
+  second 7: barrier Closed, motor Stopped
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 1, state Releasing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #9: Arrived_at = 09:00:16, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR BB-22 is parked in SPACE 2 (STAY #9)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 2, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 1, Open_timer = not running, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: Direction = DOWN, Run_timer = not running, state Stopped
+BB-22 at the entrance
+  entry refused: BB-22 already inside
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 1, state Releasing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #9: Arrived_at = 09:00:16, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR BB-22 is parked in SPACE 2 (STAY #9)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 2, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 1, Open_timer = not running, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: Direction = DOWN, Run_timer = not running, state Stopped
+CC-33 at the entrance
+  space for CC-33
+  second 0: barrier Open, motor Moving
+  motor needs service
+  second 2: barrier Open, motor Stopped
+  second 5: barrier Closing, motor Moving
+  motor needs service
+  second 7: barrier Closed, motor Stopped
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CAR CC-33
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 0, state Placing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #9: Arrived_at = 09:00:16, Payment = UNPAID
+    STAY #11: Arrived_at = 09:00:56, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR BB-22 is parked in SPACE 2 (STAY #9)
+    R2: CAR CC-33 is parked in SPACE 1 (STAY #11)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 3, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 1, Open_timer = not running, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: Direction = DOWN, Run_timer = not running, state Stopped
+BB-22 pays, and is at the exit for 3 seconds
+  space free again after BB-22
+  motor needs service
+saved, and loaded an hour later
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CAR CC-33
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 1, state Releasing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #11: Arrived_at = 09:00:56, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR CC-33 is parked in SPACE 1 (STAY #11)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 3, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 2, Open_timer = due in 2 s, state Open
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: Direction = UP, Run_timer = not running, state Stopped
+4 seconds later
+  motor needs service
+  PARK
+    CAR AA-11
+    CAR BB-22
+    CAR CC-33
+    CHARGING_SPACE #3: Power = 11
+    GARAGE: Name = Central, Free_spaces = 1, state Releasing_Car
+    NORMAL_SPACE #5
+    SPACE 1
+    SPACE 2
+    STAY #11: Arrived_at = 09:00:56, Payment = UNPAID
+    R1: GARAGE contains SPACE 1
+    R1: GARAGE contains SPACE 2
+    R2: CAR CC-33 is parked in SPACE 1 (STAY #11)
+    R3: SPACE 1 is CHARGING_SPACE #3
+    R3: SPACE 2 is NORMAL_SPACE #5
+  GATE
+    BARRIER 1: Side = ENTRANCE, Cars_passed = 3, Open_timer = not running, state Closed
+    BARRIER 2: Side = EXIT, Cars_passed = 2, Open_timer = not running, state Closed
+    PERMIT AA-11
+    PERMIT BB-22
+    PERMIT CC-33
+  MOTR
+    MOTOR 1: Direction = DOWN, Run_timer = not running, state Stopped
+    MOTOR 2: Direction = DOWN, Run_timer = not running, state Stopped

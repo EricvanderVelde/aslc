@@ -1,0 +1,54 @@
+plugins {
+    id 'java'
+    id 'antlr'
+    id 'application'
+    id 'jacoco'
+}
+
+repositories { mavenCentral() }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+dependencies {
+    antlr 'org.antlr:antlr4:4.13.2'
+    implementation 'org.antlr:antlr4-runtime:4.13.2'
+    implementation 'org.eclipse.lsp4j:org.eclipse.lsp4j:1.0.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// The antlr plugin otherwise puts the whole ANTLR tool on the runtime classpath.
+configurations { api { extendsFrom = extendsFrom.findAll { it != antlr } } }
+
+generateGrammarSource {
+    arguments += ['-visitor', '-no-listener', '-package', 'asl.grammar']
+    outputDirectory = file("${layout.buildDirectory.get().asFile}/generated-src/antlr/main/asl/grammar")
+}
+
+application {
+    applicationName = 'aslc'
+    mainClass = 'asl.Main'
+}
+
+distributions { main { contents { from 'runtime' } } }
+
+test {
+    useJUnitPlatform()
+    inputs.dir 'runtime'
+    inputs.dir 'examples'
+    // Most of the time goes to the C++ compiler. The limit keeps its memory use reasonable.
+    systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
+    systemProperty 'junit.jupiter.execution.parallel.mode.default', 'concurrent'
+    systemProperty 'junit.jupiter.execution.parallel.config.strategy', 'fixed'
+    systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism', '6'
+}
+
+// ./gradlew test jacocoTestReport writes build/reports/jacoco/test/html/index.html
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+    }
+    // The parsers that ANTLR generates are not ours to test.
+    classDirectories.setFrom(files(sourceSets.main.output.classesDirs.collect { fileTree(it) { exclude 'asl/grammar/**' } }))
+}

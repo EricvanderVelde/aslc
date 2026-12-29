@@ -1,0 +1,67 @@
+{
+  "name": "asl-action-language",
+  "displayName": "ASL (Action Specification Language)",
+  "description": "Language support for ASL, using the language server in aslc",
+  "version": "0.5.0",
+  "publisher": "local",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "asl",
+        "aliases": [
+          "ASL"
+        ],
+        "extensions": [
+          ".asl"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "slm",
+        "aliases": [
+          "Shlaer-Mellor Model"
+        ],
+        "extensions": [
+          ".slm"
+        ],
+        "configuration": "./model-configuration.json"
+      },
+      {
+        "id": "slb",
+        "aliases": [
+          "Shlaer-Mellor Bridge"
+        ],
+        "extensions": [
+          ".slb"
+        ],
+        "configuration": "./model-configuration.json"
+      }
+    ],
+    "breakpoints": [
+      { "language": "asl" },
+      { "language": "slb" }
+    ],
+    "configuration": {
+      "title": "ASL",
+      "properties": {
+        "asl.compilerPath": {
+          "type": "string",
+          "default": "aslc",
+          "description": "Path of the aslc program. Reload the window after a change."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}

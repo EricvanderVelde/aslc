@@ -1,0 +1,21 @@
+domain SHOP
+enum Level: LOW, HIGH
+object ORDER (SHOPO)
+  Number Integer identifier
+  Log Text
+  event SHOPO1:Place(level Level)
+  event SHOPO2:Printed(pages Integer)
+  event SHOPO3:Cancel()
+  external event E_SHOPO1:Print(text Text, level Level, order ORDER)
+  external event E_SHOPO2:Stop()
+  external event E_SHOPO3:Ask()
+  state Open
+    SHOPO1 -> Printing
+    SHOPO3 -> Cancelled
+  state Printing
+    SHOPO2 -> Printed
+  state Printed
+    SHOPO1 -> Printing
+    SHOPO3 -> Cancelled
+  final state Cancelled
+domain operation SHOP1:Send_Stop()

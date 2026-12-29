@@ -1,0 +1,34 @@
+bridge GATE_PARKING "The garage decides which cars can enter and leave"
+domain GATE "gate/gate.slm"
+domain PARK "garage/parking.slm"
+
+# The plate passes, because both events have it
+event E_GATEB5:Car_Admitted -> PARKG1:Car_Arrives
+event E_GATEB7:Car_Departed -> PARKG2:Car_Leaves
+
+operation E_GATE1:May_Enter
+  parked = FALSE
+  car = find-one CAR where Plate = plate
+  if car != UNDEFINED then
+    [parked] = PARKC1:Is_Parked[] on car
+  endif
+
+  garage = find-only GARAGE
+  allowed = FALSE
+  reason = ""
+  if parked = TRUE then
+    reason = "already inside"
+  else
+    if garage.Free_spaces < 1 then
+      reason = "no room"
+    else
+      allowed = TRUE
+    endif
+  endif
+
+operation E_GATE2:May_Leave
+  allowed = FALSE
+  car = find-one CAR where Plate = plate
+  if car != UNDEFINED then
+    [allowed] = PARKC2:Has_Paid[] on car
+  endif

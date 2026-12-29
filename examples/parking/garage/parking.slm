@@ -1,0 +1,61 @@
+domain PARK "Parking garage"
+
+enum Payment: UNPAID, PAID
+
+initial operation PARK1:Set_Up() "Creates the garage of the example, with two spaces"
+interface operation PARK2:Pay(plate Text) "Pays the stay of a car"
+interface operation PARK3:Get_Free_Spaces() -> (spaces Integer) "How many cars can still enter"
+
+singleton object GARAGE (PARKG) "The garage as a whole"
+  Name        Text
+  Free_spaces Integer
+
+  event PARKG1:Car_Arrives(plate Text)
+  event PARKG2:Car_Leaves(plate Text)
+
+  external event E_PARKG1:Car_Parked(plate Text, space Integer)
+  external event E_PARKG2:Garage_Full(plate Text)
+  external event E_PARKG3:Already_Parked(plate Text)
+  external event E_PARKG4:Car_Left(plate Text, space Integer)
+
+  state Waiting "For the first car"
+    PARKG1 -> Placing_Car
+    PARKG2 -> Releasing_Car
+
+  state Placing_Car "Gives a car a space"
+    PARKG1 -> Placing_Car
+    PARKG2 -> Releasing_Car
+
+  state Releasing_Car "Frees the space of a car that has paid"
+    PARKG1 -> Placing_Car
+    PARKG2 -> Releasing_Car
+
+object SPACE (PARKS) "A place for one car"
+  Number  Integer identifier
+
+  static operation PARKS1:Find_Free() -> (space SPACE) "The free space with the lowest number"
+  operation PARKS2:Is_Free() -> (free Boolean)
+
+object CHARGING_SPACE (PARKSC) "A space where a car can charge"
+  Power   Real "in kilowatt"
+
+object NORMAL_SPACE (PARKSN)
+
+object CAR (PARKC)
+  Plate   Text identifier
+
+  operation PARKC1:Is_Parked() -> (parked Boolean)
+  operation PARKC2:Has_Paid() -> (paid Boolean) "Whether it is parked here and the stay is paid"
+
+object STAY (PARKST) "The period in which a car is in a space"
+  Arrived_at Time_of_Day
+  Payment    Payment
+
+  operation PARKST1:Get_Price(hours Integer) -> (price Real)
+
+# The application knows the tariff
+external operation E_PARK1:Get_Tariff() -> (tariff Real) "The price of one hour"
+
+relationship R1: one GARAGE "contains" many SPACE "is part of"
+relationship R2: optional one SPACE "holds" optional one CAR "is parked in" using STAY
+relationship R3: SPACE is CHARGING_SPACE | NORMAL_SPACE

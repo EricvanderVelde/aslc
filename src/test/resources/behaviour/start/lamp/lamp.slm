@@ -1,0 +1,18 @@
+domain LAMP "Lamps"
+
+initial operation LAMP1:Set_Up() "Creates a lamp that goes on by itself"
+
+external operation E_LAMP1:Get_Count() -> (count Integer)
+
+object LAMP (LAMPL)
+  Number     Integer identifier
+  Seen       Integer
+  Glow_timer Timer
+
+  event LAMPL1:Switch_On()
+  external event E_LAMPL1:Created(number Integer)
+
+  state Off
+    LAMPL1 -> On
+  state On
+    LAMPL1 ignored

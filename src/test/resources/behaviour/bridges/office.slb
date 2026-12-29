@@ -1,0 +1,41 @@
+bridge OFFICE   # A comment
+domain SHOP "shop/shop.slm"
+domain PRNT "print/print.slm"
+
+event E_SHOPO1:Print -> PRNTJ1:New_Job
+  as counterpart  # The job of this order
+
+  # The level passes, because both events have it
+  speed = SLOW
+  switch level
+    case HIGH
+      speed = FAST
+  endswitch
+  $INLINE
+    text = text + asl::Value("+");
+  $ENDINLINE
+  text = text + order.Log
+event E_SHOPO1 -> PRNTJ2
+  to counterpart
+event E_SHOPO1 -> PRNTJ2
+  to counterpart
+event E_SHOPO1 -> PRNTJ3
+  to counterpart
+event E_SHOPO1 -> PRNTP1
+  when level = HIGH & text != "#"  # Not for the others
+  message = "high" + "#"
+
+event E_PRNTJ1 -> SHOPO2
+  to counterpart
+event SHOP.E_SHOPO2 -> PRNTJ4
+  to counterpart
+event E_SHOPO3 -> PRNTP1
+  message = "?"
+
+operation E_PRNT1
+  order = find-only ORDER where Number = number
+  level = LOW
+  factor = 2
+  if order.Log = "" then
+    level = HIGH
+  endif

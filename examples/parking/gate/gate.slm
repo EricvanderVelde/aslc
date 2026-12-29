@@ -1,0 +1,53 @@
+domain GATE "Gates for entering and leaving"
+
+enum Side: ENTRANCE, EXIT
+
+initial operation GATE1:Set_Up() "Creates the permits and barriers of the example"
+interface operation GATE2:Car_At(side Side, plate Text) "A car stops at the entrance or exit"
+
+object PERMIT (GATEP) "Gives a car access"
+  Plate       Text identifier
+
+object BARRIER (GATEB) "A barrier that opens for cars that may enter or leave"
+  Number      Integer identifier
+  Side        Side
+  Cars_passed Integer
+  Open_timer  Timer
+
+  event GATEB1:Car_Arrives(plate Text)
+  event GATEB2:Access_Granted()
+  event GATEB3:Access_Refused()
+  event GATEB4:Time_Is_Up()
+  event GATEB5:Barrier_Is_Down()
+
+  external event E_GATEB1:Open_Barrier(number Integer)
+  external event E_GATEB2:Close_Barrier(number Integer)
+  external event E_GATEB3:Refused(number Integer, plate Text)
+  external event E_GATEB4:Entry_Refused(number Integer, plate Text, reason Text)
+  external event E_GATEB5:Car_Admitted(number Integer, plate Text)
+  external event E_GATEB6:Exit_Refused(number Integer, plate Text)
+  external event E_GATEB7:Car_Departed(number Integer, plate Text)
+
+  # A car can arrive while the barrier is closing. The report that it is down then comes later.
+  state Closed "Waits for a car"
+    GATEB1 -> Checking
+    GATEB5 ignored
+
+  # No other event can arrive here: the action always sends one of these to this barrier, and an instance handles
+  # its events to itself first.
+  state Checking "Decides whether the car may pass"
+    GATEB2 -> Open
+    GATEB3 -> Closed
+
+  state Open "Lets the car pass"
+    GATEB1 ignored
+    GATEB4 -> Closing
+    GATEB5 ignored
+
+  state Closing "Waits until the barrier is down"
+    GATEB1 -> Checking
+    GATEB5 -> Closed
+
+# This domain does not know what is behind the gates
+external operation E_GATE1:May_Enter(plate Text) -> (allowed Boolean, reason Text) "Whether this car can enter, and if not, why"
+external operation E_GATE2:May_Leave(plate Text) -> (allowed Boolean) "Whether this car can leave"

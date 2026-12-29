@@ -1,0 +1,9 @@
+bridge LAMP_NOTE
+domain LAMP "lamp/lamp.slm"
+domain NOTE "note/note.slm"
+
+event E_LAMPL1:Created -> NOTEC1:Count
+
+operation E_LAMP1:Get_Count
+  counter = find-only COUNTER
+  count = counter.Total
